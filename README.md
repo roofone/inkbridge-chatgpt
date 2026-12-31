@@ -220,12 +220,12 @@ tablet-plugin/  toolbar buttons for the tablet (React Native)
 tests/          unit tests on synthetic notebooks, plus live tests
 ```
 
-InkBridge was designed by its owner and built with [Claude Code](https://claude.com/claude-code): the
-owner sets the goals, makes the product decisions and tests on a real tablet, and Claude Code writes the code.
+I designed InkBridge around how I use my Supernote. I set the goals, made the product decisions,
+and tested the behavior on a real tablet. I used AI to help implement and test the software.
 It reads and writes `.note` files with the
 [supernote](https://github.com/allenporter/supernote) library.
 
-Codex built the ChatGPT companion. Its [MCP server](server.mjs) exposes note search and excerpt tools,
+The companion’s [MCP server](server.mjs) exposes note search and excerpt tools,
 and its [Notion adapter](notes.mjs) checks that a page belongs to the configured data source before it reads the text.
 
 ## License
