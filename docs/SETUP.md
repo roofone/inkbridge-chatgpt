@@ -1,4 +1,4 @@
-# Run InkBridge for ChatGPT
+# Run InkBridge Notes
 
 Use Node.js 22.18 or newer.
 
@@ -17,7 +17,7 @@ The HTTP server listens at `http://127.0.0.1:8787/mcp` and serves synthetic data
 3. Configure your private MCP client to launch:
 
    ```sh
-   node --env-file=/path/to/inkbridge-chatgpt/.env /path/to/inkbridge-chatgpt/server.mjs --stdio
+   node --env-file=/path/to/inkbridge-notes/.env /path/to/inkbridge-notes/server.mjs --stdio
    ```
 
 For a ChatGPT workspace with private tunnel access, point [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) at that stdio command and limit the tunnel to the workspace whose members may read the collection. Follow [Connect and test your plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt) to add it in ChatGPT. This prototype has no public live-notes transport.

@@ -1,4 +1,4 @@
-# InkBridge for ChatGPT
+# InkBridge Notes
 
 ![JavaScript and Node.js](https://img.shields.io/badge/JavaScript-Node.js-blue)
 ![ChatGPT MCP](https://img.shields.io/badge/ChatGPT-MCP-412991)
@@ -20,7 +20,8 @@ you keep the pen.
 This is the image the model is given: new ink in red, on a made-up page.*
 
 The [original InkBridge](https://github.com/roofone/inkbridge) runs every day on its owner's home
-server. It is self-hosted, built for one person's setup and shared as is.
+server. It is self-hosted and built for one person's setup. The source and documentation links
+for the original service require access to its private GitHub repository.
 
 [InkBridge in ChatGPT](#inkbridge-in-chatgpt) · [What InkBridge does](#what-the-original-inkbridge-does) ·
 [How it uses AI](#how-it-uses-ai) · [How it works](#how-it-works) ·
@@ -156,10 +157,11 @@ features also send page text (notes, appointments, choosing a notebook). See
 
 ## Install the original InkBridge
 
-Follow [docs/DEPLOYMENT.md](https://github.com/roofone/inkbridge/blob/main/docs/DEPLOYMENT.md). It covers both routes:
+With access to the original private repository, follow its
+[deployment guide](https://github.com/roofone/inkbridge/blob/main/docs/DEPLOYMENT.md). It covers both routes:
 
-- **Home Assistant:** add `https://github.com/roofone/inkbridge` as an app (add-on) repository and
-  install InkBridge from the store.
+- **Home Assistant:** add the original InkBridge app repository in an environment with
+  authenticated access, then install the app.
 - **Docker:** clone the repository and run it with `docker compose`.
 
 ## Try the original InkBridge without a tablet
