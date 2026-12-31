@@ -8,7 +8,7 @@
 
 InkBridge is a two-way sync between a [Ratta Supernote](https://supernote.com) e-ink tablet and
 Notion. An AI model reads the handwriting. Ordinary code decides what may be written, checks it, and
-keeps a way back. This ChatGPT companion lets you find a synced note by title and read a selected text excerpt.
+keeps a way back. In ChatGPT, you can find a synced note by title and read an excerpt.
 
 Handwritten notes are easy to make and hard to use: they can't be searched, their to-dos go
 nowhere, and a printed page you mark up has to be typed in again. InkBridge closes that loop, and
@@ -19,25 +19,14 @@ you keep the pen.
 *Mark up a Notion page on the tablet and InkBridge turns each mark into an edit of the right block.
 This is the image the model is given: new ink in red, on a made-up page.*
 
-The [original InkBridge](https://github.com/roofone/inkbridge) runs every day on its owner's home
-server. It is self-hosted and built for one person's setup. The source and documentation links
-for the original service require access to its private GitHub repository.
+InkBridge is self-hosted. The sync service connects the tablet and Notion, and the MCP tools in
+this repo bring synced notes into ChatGPT.
 
-[InkBridge in ChatGPT](#inkbridge-in-chatgpt) · [What InkBridge does](#what-the-original-inkbridge-does) ·
-[How it uses AI](#how-it-uses-ai) · [How it works](#how-it-works) ·
-[Try it without a tablet](#try-the-original-inkbridge-without-a-tablet) · [Install](#install-the-original-inkbridge)
+[What InkBridge does](#what-inkbridge-does) · [How it uses AI](#how-it-uses-ai) ·
+[How it works](#how-it-works) · [What changes on the tablet](#what-changes-on-the-tablet) ·
+[Run it](#run-it)
 
-## InkBridge in ChatGPT
-
-This read-only companion searches one InkBridge Notion data source. Choose a search result to read
-an excerpt in ChatGPT. The original service handles tablet sync, handwriting transcription, and pen edits.
-
-The [setup guide](docs/SETUP.md) starts with a synthetic notebook collection that needs no keys or
-tablet. Live access is optional and uses one Notion data source through a private stdio connection.
-A live excerpt is shared with the ChatGPT conversation that requested it. Notebook images, signed
-attachment URLs and write operations stay within the original InkBridge workflow.
-
-## What the original InkBridge does
+## What InkBridge does
 
 **Handwriting becomes something you can use**
 
@@ -62,13 +51,13 @@ attachment URLs and write operations stay within the original InkBridge workflow
   **r** to have it reorganized under headings, or a circled **u** to go back.
 - A circled **?** asks the model for up to three short notes: another page that answers a line, two pages
   that disagree, or a looked-up fact with its source.
-- A [tablet plugin](https://github.com/roofone/inkbridge/blob/main/tablet-plugin/README.md) (trial) puts the four marks on toolbar buttons.
+- An experimental tablet plugin puts the four marks on toolbar buttons.
 
 ![Left: notes in a handwriting font on ruled paper. Right: a close-up with each pen stroke in its own color and its points in white](docs/images/pen-strokes.png)
 
-*Clean pages are real pen strokes, not a picture, so you can still lasso, move and erase them. Each
-color on the right is one stroke. This sample is typed text in an open font; InkBridge can
-[build a font from your own handwriting](https://github.com/roofone/inkbridge/blob/main/docs/templates/README.md).*
+*Clean pages are editable pen strokes, so you can still lasso, move and erase them. Each color on
+the right is one stroke. The example uses an open handwriting font. InkBridge can also build a
+font from your own handwriting.*
 
 ## How it uses AI
 
@@ -95,10 +84,8 @@ Four choices run through all of it:
   archived page in memory and shows the result, without touching the notebook or its record.
 - **Pay only for change.** Pages are hashed, so an unchanged page costs no model call.
 
-The original InkBridge currently uses Anthropic's Claude models. Each AI task has its own interface,
-so another vision model could be added.
-
-[docs/AI.md](https://github.com/roofone/inkbridge/blob/main/docs/AI.md) covers each model call, its checks and what can still go wrong.
+The sync service uses Anthropic's Claude models for handwriting and pen edits. Each AI task has its
+own interface so another vision model could be added.
 
 ## How it works
 
@@ -109,6 +96,8 @@ flowchart LR
     E -->|"PDFs, filed and clean pages"| D
     E <-->|"images and text in,<br/>proposals out"| C["AI model"]
     E <-->|"pages, tasks, edits"| N["Notion"]
+    N -->|"selected note text"| M["InkBridge MCP tools"]
+    M --> Q["ChatGPT"]
     E <--> S[("SQLite<br/>sync state")]
     E <-.->|optional| O["Todoist, Google Calendar"]
 ```
@@ -122,13 +111,10 @@ ships as a Home Assistant app or a Docker container. The parts that took the mos
 - **Syncing without losing work.** Pages keep their identity when they are moved or renamed, and an edit
   on both sides is flagged instead of overwritten.
 
-More in [docs/ARCHITECTURE.md](https://github.com/roofone/inkbridge/blob/main/docs/ARCHITECTURE.md), [docs/SYNC_PROTOCOL.md](https://github.com/roofone/inkbridge/blob/main/docs/SYNC_PROTOCOL.md) and
-the [decision records](https://github.com/roofone/inkbridge/tree/main/docs/adr), which say why each choice was made.
+## What changes on the tablet
 
-## Does it change my notebooks?
-
-Not by default: notebooks are only read. Two options let InkBridge write to them, and both need
-you to grant it full Google Drive access first.
+InkBridge reads notebooks by default. Two optional features can write to notebooks after you grant
+full Google Drive access.
 
 | Option | What it writes | Safeguards |
 | --- | --- | --- |
@@ -137,96 +123,31 @@ you to grant it full Google Drive access first.
 
 These write an unofficial file format. Keep your own backup, and try them on a test notebook first.
 
-## What the original InkBridge needs
+## Data and limits
 
-- A Supernote that syncs to Google Drive. InkBridge is tested only on the A5 X2 Manta. Other models
-  may sync to Notion, but PDFs are sized for the Manta and only Manta notebooks accept added pages.
-- A Notion workspace and an internal integration token.
-- A Google Cloud project, for a service account and, to send pages, an OAuth client.
-- An [Anthropic API key](https://console.anthropic.com/settings/keys) for handwriting
-  transcription, pen edits, clean-up and notes. You pay per use.
-- Something that is always on: Home Assistant, or any machine with Docker.
+The sync service is tested on the Supernote A5 X2 Manta and polls Drive every 30 minutes by default.
+Transcription may misread handwriting, and clean-up skips landscape pages, text boxes, extra
+layers and unreadable text.
 
-Setup has many steps, most of them in Google Cloud.
+With AI transcription enabled, page images go to Anthropic and transcripts and scans are stored in
+Notion. To keep images out of Anthropic transcription, select `native` or `off` and disable
+annotations and clean-up. Features such as AI notes, appointments and notebook selection may also
+process page text.
 
-**Privacy:** page images go to Anthropic for transcription, and transcripts and page images are
-stored in your Notion. To keep images away from Anthropic, set the transcriber to `native` (the
-tablet's recognized text only) or `off`, turn off `annotations`, and leave clean-up off. Some
-features also send page text (notes, appointments, choosing a notebook). See
-[docs/SECURITY.md](https://github.com/roofone/inkbridge/blob/main/docs/SECURITY.md).
+## Run it
 
-## Install the original InkBridge
+The [setup guide](docs/SETUP.md) starts with a synthetic notebook collection. Run `npm ci` and
+`npm start` to try note search and excerpts without a tablet, Notion account or key. Run
+`npm test` to check the MCP tools with synthetic notes and mocked responses.
 
-With access to the original private repository, follow its
-[deployment guide](https://github.com/roofone/inkbridge/blob/main/docs/DEPLOYMENT.md). It covers both routes:
+For live search, connect a dedicated Notion integration with read access to one InkBridge data source.
+Choose a result to send a bounded text excerpt to ChatGPT. The [MCP server](server.mjs) offers search
+and excerpt tools, and the [Notion adapter](notes.mjs) checks the page’s data source before reading it.
 
-- **Home Assistant:** add the original InkBridge app repository in an environment with
-  authenticated access, then install the app.
-- **Docker:** clone the repository and run it with `docker compose`.
-
-## Try the original InkBridge without a tablet
-
-From a checkout of the original InkBridge, use Python 3.13 to create, inspect and render a
-synthetic notebook. The example needs no accounts or keys.
-
-```bash
-python3.13 -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev,server]"
-
-inkbridge sample --out samples/sample.note
-inkbridge inspect samples/sample.note        # page IDs, headings, keywords
-inkbridge render samples/sample.note --out out/
-```
-
-To publish to Notion from your machine, copy `.env.example` to `.env` and fill it in, then:
-
-```bash
-inkbridge notion-setup       # adds InkBridge's columns to your database
-inkbridge sync --limit 1     # publishes one page; run it again and it skips that page
-inkbridge watch --port 8080  # keeps running; /status shows progress
-```
-
-## Known limits of the original InkBridge
-
-- Transcription makes mistakes, more so with messy writing. A "Writing preferences" page in Notion
-  lets you describe your handwriting and the names you use.
-- Sync is not instant. InkBridge checks Drive every 30 minutes by default, and the tablet has to
-  upload first.
-- Clean-up skips landscape pages, pages with text boxes or extra layers, and text it can't read.
-
-## Development
-
-Run `npm test` in this repo to check the MCP tools with synthetic notes and mocked Notion responses.
-The Python commands and layout below apply to the original InkBridge repository.
-
-```bash
-ruff check .
-pytest -q          # 500+ unit tests, no network
-pytest -m live     # end to end against a real Notion database; needs credentials
-```
-
-```
-backend/inkbridge/
-  adapters/     Supernote files, Google Drive, Google Calendar, Notion, Todoist
-  ai/           transcription, page layout, pen marks, notes, appointments, notebook matching
-  fonts/        builds a font from your handwriting
-  rendering/    page images, tablet PDFs, pen strokes
-  storage/      SQLite sync state
-  sync/         change detection, sending, pen edits, filing, clean-up, the poll loop
-  api/          status page and Google Drive sign-in
-docs/           deployment, architecture, AI, security, decision records (docs/adr)
-inkbridge/      Home Assistant app manifest and changelog
-tablet-plugin/  toolbar buttons for the tablet (React Native)
-tests/          unit tests on synthetic notebooks, plus live tests
-```
-
-I designed InkBridge around how I use my Supernote. I set the goals, made the product decisions,
-and tested the behavior on a real tablet. I used AI to help implement and test the software.
-It reads and writes `.note` files with the
-[supernote](https://github.com/allenporter/supernote) library.
-
-The companion’s [MCP server](server.mjs) exposes note search and excerpt tools,
-and its [Notion adapter](notes.mjs) checks that a page belongs to the configured data source before it reads the text.
+The tablet workflow also requires the InkBridge sync service, which runs on Home Assistant or Docker
+with access to Supernote files in Drive. I designed and tested that workflow on a real tablet with AI
+assistance. The service uses the [Supernote library](https://github.com/allenporter/supernote) to read
+and write `.note` files.
 
 ## License
 
